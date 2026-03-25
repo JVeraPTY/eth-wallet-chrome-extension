@@ -1,0 +1,28 @@
+{
+  "name": "jvera-wallet-extension",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "node:hardhat": "hardhat node"
+  },
+  "dependencies": {
+    "ethers": "^6.15.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.24",
+    "@types/node": "^24.6.0",
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.4",
+    "esbuild": "^0.25.9",
+    "hardhat": "^3.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.7"
+  }
+}

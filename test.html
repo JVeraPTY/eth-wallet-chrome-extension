@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JVera Wallet Test dApp</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Space Grotesk", "Avenir Next", system-ui, sans-serif;
+        color: #eaf2ff;
+        background:
+          radial-gradient(circle at 10% 10%, rgba(255, 186, 73, 0.18), transparent 24%),
+          radial-gradient(circle at 80% 0%, rgba(65, 184, 131, 0.22), transparent 28%),
+          radial-gradient(circle at 100% 100%, rgba(37, 99, 235, 0.18), transparent 32%),
+          #09111f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 32px 20px 48px;
+        background:
+          linear-gradient(180deg, rgba(9, 17, 31, 0.96), rgba(9, 17, 31, 1)),
+          transparent;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      .shell {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: grid;
+        gap: 22px;
+      }
+
+      .panel {
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        border-radius: 24px;
+        background:
+          linear-gradient(180deg, rgba(16, 23, 40, 0.92), rgba(8, 14, 26, 0.94));
+        backdrop-filter: blur(14px);
+        box-shadow: 0 28px 60px rgba(0, 0, 0, 0.24);
+      }
+
+      .hero {
+        padding: 28px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: auto -80px -80px auto;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 186, 73, 0.22), transparent 62%);
+        pointer-events: none;
+      }
+
+      .hero-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        margin-bottom: 8px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: #f7c86f;
+        font-weight: 700;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        line-height: 0.98;
+        letter-spacing: -0.05em;
+      }
+
+      .hero p {
+        margin-top: 12px;
+        max-width: 660px;
+        line-height: 1.55;
+        color: #c9d8ec;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.06);
+        color: #ecf4ff;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .hero-grid,
+      .status-grid,
+      .action-grid,
+      .form-grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .hero-grid {
+        margin-top: 24px;
+        grid-template-columns: 1.35fr 0.9fr;
+      }
+
+      .status-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .action-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .card {
+        border-radius: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        background: rgba(10, 17, 30, 0.72);
+        padding: 18px;
+      }
+
+      .stat-card {
+        display: grid;
+        gap: 8px;
+      }
+
+      .stat-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #97a9c5;
+      }
+
+      .stat-value {
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+
+      .mono {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        word-break: break-all;
+      }
+
+      .address-value {
+        font-size: 0.97rem;
+        line-height: 1.55;
+      }
+
+      .section {
+        padding: 22px;
+      }
+
+      .section-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+
+      .section-copy {
+        margin-top: 6px;
+        color: #9db0cd;
+        line-height: 1.5;
+      }
+
+      .action-card {
+        display: grid;
+        gap: 14px;
+        min-height: 100%;
+      }
+
+      .action-head {
+        display: grid;
+        gap: 6px;
+      }
+
+      .action-head p {
+        color: #9db0cd;
+        line-height: 1.45;
+      }
+
+      .button {
+        border: none;
+        border-radius: 16px;
+        padding: 14px 16px;
+        color: white;
+        cursor: pointer;
+        background: linear-gradient(135deg, #ffb454, #ef7d57);
+        box-shadow: 0 16px 28px rgba(239, 125, 87, 0.18);
+        font-weight: 700;
+        transition: transform 120ms ease, opacity 120ms ease, box-shadow 120ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 34px rgba(239, 125, 87, 0.22);
+      }
+
+      .button.secondary {
+        background: rgba(148, 163, 184, 0.14);
+        box-shadow: none;
+      }
+
+      .button.success {
+        background: linear-gradient(135deg, #22c55e, #0f766e);
+        box-shadow: 0 16px 28px rgba(16, 185, 129, 0.16);
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #c8d7ea;
+        font-size: 13px;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        background: rgba(14, 21, 37, 0.86);
+        color: #f8fafc;
+        padding: 13px 14px;
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: rgba(96, 165, 250, 0.65);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+      }
+
+      textarea {
+        min-height: 190px;
+        resize: vertical;
+      }
+
+      .state-panel {
+        display: grid;
+        gap: 14px;
+      }
+
+      .state-json,
+      .logs {
+        border-radius: 18px;
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        background: rgba(3, 8, 18, 0.78);
+        padding: 16px;
+      }
+
+      .state-json pre,
+      .logs pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .logs {
+        max-height: 420px;
+        overflow: auto;
+      }
+
+      .hint {
+        border-radius: 18px;
+        border: 1px solid rgba(255, 186, 73, 0.16);
+        background: rgba(49, 35, 10, 0.34);
+        padding: 16px;
+        color: #d9e3f2;
+        line-height: 1.5;
+      }
+
+      .banner {
+        border-radius: 18px;
+        border: 1px solid rgba(96, 165, 250, 0.2);
+        background: rgba(16, 32, 61, 0.48);
+        padding: 14px 16px;
+        color: #dbeafe;
+      }
+
+      .muted {
+        color: #90a4c2;
+      }
+
+      @media (max-width: 900px) {
+        .hero-grid,
+        .status-grid,
+        .action-grid,
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        body {
+          padding: 20px 14px 36px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <section class="panel hero">
+        <div class="hero-top">
+          <div>
+            <span class="eyebrow">Wallet demo surface</span>
+            <h1>JVera Wallet Test dApp</h1>
+            <p>
+              Esta página sirve como dApp de prueba para verificar conexión, lectura de balance, envío de
+              transacciones, firma EIP-712 y cambios de red usando <span class="mono">window.codecrypto</span>.
+            </p>
+          </div>
+          <div class="pill-row">
+          <span class="pill" id="providerPill">JVera provider: checking</span>
+            <span class="pill" id="networkPill">Chain: 0x7a69</span>
+          </div>
+        </div>
+
+        <div class="hero-grid">
+          <div class="status-grid">
+            <article class="card stat-card">
+              <span class="stat-label">Provider</span>
+              <strong class="stat-value" id="providerStatus">Not detected</strong>
+              <span class="muted">La página espera el provider inyectado por la extensión.</span>
+            </article>
+            <article class="card stat-card">
+              <span class="stat-label">Connected account</span>
+              <strong class="stat-value mono address-value" id="accountStatus">Not connected</strong>
+              <span class="muted">Se actualiza al conectar o al recibir <span class="mono">accountsChanged</span>.</span>
+            </article>
+            <article class="card stat-card">
+              <span class="stat-label">Active chain</span>
+              <strong class="stat-value mono" id="chainStatus">0x7a69</strong>
+              <span class="muted">Cambiará cuando la wallet emita <span class="mono">chainChanged</span>.</span>
+            </article>
+          </div>
+
+          <aside class="hint">
+            <strong>Flujo sugerido</strong>
+            <div>1. Detecta el provider.</div>
+            <div>2. Conecta la wallet.</div>
+            <div>3. Consulta balance.</div>
+            <div>4. Envía una transacción de prueba.</div>
+            <div>5. Firma datos tipados.</div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel section">
+        <div class="section-top">
+          <div>
+            <h2>Quick actions</h2>
+            <p class="section-copy">Acciones rápidas para probar los métodos más importantes del provider.</p>
+          </div>
+        </div>
+
+        <div class="action-grid">
+          <article class="card action-card">
+            <div class="action-head">
+              <h3>Connection</h3>
+              <p>Detecta el provider y solicita conexión con la wallet.</p>
+            </div>
+            <button class="button secondary" id="detectBtn">Detect Provider</button>
+            <button class="button" id="connectBtn">Connect Wallet</button>
+          </article>
+
+          <article class="card action-card">
+            <div class="action-head">
+              <h3>Network</h3>
+              <p>Consulta el balance actual o cambia entre Hardhat Local y Sepolia.</p>
+            </div>
+            <button class="button secondary" id="balanceBtn">Get Balance</button>
+            <button class="button secondary" id="switchBtn">Switch Chain</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel section">
+        <div class="section-top">
+          <div>
+            <h2>Interactive requests</h2>
+            <p class="section-copy">Ajusta la transacción y los datos tipados antes de lanzar la solicitud.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <article class="card action-card">
+            <div class="action-head">
+              <h3>Send transaction</h3>
+              <p>Abre la ventana de confirmación de la extensión y devuelve un <span class="mono">txHash</span>.</p>
+            </div>
+
+            <div>
+              <label for="toInput">Recipient</label>
+              <input
+                id="toInput"
+                class="mono"
+                value="0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+              />
+            </div>
+
+            <div>
+              <label for="amountInput">Amount (ETH)</label>
+              <input id="amountInput" type="number" min="0" step="0.0001" value="0.1" />
+            </div>
+
+            <button class="button success" id="sendTxBtn">Send Transaction</button>
+          </article>
+
+          <article class="card action-card">
+            <div class="action-head">
+              <h3>Sign typed data</h3>
+              <p>Prepara un payload EIP-712 editable y solicita una firma estructurada.</p>
+            </div>
+
+            <div>
+              <label for="typedDataInput">Typed data JSON</label>
+              <textarea id="typedDataInput" class="mono"></textarea>
+            </div>
+
+            <button class="button success" id="signBtn">Sign Typed Data</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel section">
+        <div class="section-top">
+          <div>
+            <h2>Runtime state</h2>
+            <p class="section-copy">Snapshot del estado de la dApp para depurar la integración.</p>
+          </div>
+          <button class="button secondary" id="refreshStateBtn">Refresh State</button>
+        </div>
+
+        <div class="state-panel">
+          <div class="banner" id="summaryBanner">Ready to test. Start by detecting the provider.</div>
+          <div class="state-json">
+            <pre id="state" class="mono"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel section">
+        <div class="section-top">
+          <div>
+            <h2>Activity log</h2>
+            <p class="section-copy">Historial local de acciones, respuestas RPC y eventos emitidos por la wallet.</p>
+          </div>
+          <button class="button secondary" id="clearLogsBtn">Clear Logs</button>
+        </div>
+
+        <div class="logs">
+          <pre id="logs" class="mono"></pre>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const stateEl = document.getElementById('state')
+      const logsEl = document.getElementById('logs')
+      const providerStatusEl = document.getElementById('providerStatus')
+      const accountStatusEl = document.getElementById('accountStatus')
+      const chainStatusEl = document.getElementById('chainStatus')
+      const providerPillEl = document.getElementById('providerPill')
+      const networkPillEl = document.getElementById('networkPill')
+      const summaryBannerEl = document.getElementById('summaryBanner')
+      const toInputEl = document.getElementById('toInput')
+      const amountInputEl = document.getElementById('amountInput')
+      const typedDataInputEl = document.getElementById('typedDataInput')
+
+      const provider = () => window.codecrypto
+      let currentAccount = ''
+      let currentChainId = '0x7a69'
+
+      function shortenAddress(value) {
+        if (!value) return 'Not connected'
+        return `${value.slice(0, 6)}...${value.slice(-4)}`
+      }
+
+      function createTypedData() {
+        return {
+          types: {
+            EIP712Domain: [
+              { name: 'name', type: 'string' },
+              { name: 'version', type: 'string' },
+              { name: 'chainId', type: 'uint256' },
+              { name: 'verifyingContract', type: 'address' },
+            ],
+            Person: [
+              { name: 'name', type: 'string' },
+              { name: 'wallet', type: 'address' },
+            ],
+          },
+          domain: {
+              name: 'JVera Wallet Test App',
+            version: '1',
+            chainId: parseInt(currentChainId, 16),
+            verifyingContract: '0x0000000000000000000000000000000000000000',
+          },
+          primaryType: 'Person',
+          message: {
+            name: 'Alice',
+            wallet: currentAccount || '0x0000000000000000000000000000000000000000',
+          },
+        }
+      }
+
+      function syncTypedDataInput() {
+        typedDataInputEl.value = JSON.stringify(createTypedData(), null, 2)
+      }
+
+      function log(message, data) {
+        const line = `[${new Date().toLocaleTimeString()}] ${message}${data ? `\n${typeof data === 'string' ? data : JSON.stringify(data, null, 2)}` : ''}`
+        logsEl.textContent = `${line}\n\n${logsEl.textContent}`
+      }
+
+      function setSummary(message) {
+        summaryBannerEl.textContent = message
+      }
+
+      function updateState() {
+        const hasProvider = Boolean(provider())
+
+        providerStatusEl.textContent = hasProvider ? 'Detected' : 'Not detected'
+        accountStatusEl.textContent = currentAccount || 'Not connected'
+        chainStatusEl.textContent = currentChainId
+        providerPillEl.textContent = `Provider: ${hasProvider ? 'ready' : 'missing'}`
+        networkPillEl.textContent = `Chain: ${currentChainId}`
+
+        stateEl.textContent = JSON.stringify(
+          {
+            hasProvider,
+            account: currentAccount || null,
+            accountShort: currentAccount ? shortenAddress(currentAccount) : null,
+            chainId: currentChainId,
+            typedDataPreview: JSON.parse(typedDataInputEl.value || '{}'),
+          },
+          null,
+          2,
+        )
+      }
+
+      async function ensureProvider() {
+        if (!provider()) {
+          throw new Error('window.codecrypto no está disponible. Verifica la extensión y el acceso a file://')
+        }
+      }
+
+      document.getElementById('detectBtn').addEventListener('click', () => {
+        const detected = Boolean(provider())
+        log(detected ? 'Provider found.' : 'Provider not found.')
+        setSummary(detected ? 'Provider detectado. Ya puedes conectar la wallet.' : 'No se detectó el provider.')
+        updateState()
+      })
+
+      document.getElementById('connectBtn').addEventListener('click', async () => {
+        try {
+          await ensureProvider()
+          const accounts = await provider().request({ method: 'eth_requestAccounts' })
+          currentAccount = accounts[0] || ''
+          currentChainId = await provider().request({ method: 'eth_chainId' })
+          syncTypedDataInput()
+          log('Connected.', { accounts, chainId: currentChainId })
+          setSummary(`Wallet conectada con ${shortenAddress(currentAccount)} en ${currentChainId}.`)
+          updateState()
+        } catch (error) {
+          log('Connect failed.', error.message)
+          setSummary(`Conexión fallida: ${error.message}`)
+        }
+      })
+
+      document.getElementById('balanceBtn').addEventListener('click', async () => {
+        try {
+          await ensureProvider()
+          const balance = await provider().request({
+            method: 'eth_getBalance',
+            params: [currentAccount, 'latest'],
+          })
+          log('Balance result.', balance)
+          setSummary(`Balance consultado para ${shortenAddress(currentAccount)}.`)
+        } catch (error) {
+          log('Balance failed.', error.message)
+          setSummary(`Consulta fallida: ${error.message}`)
+        }
+      })
+
+      document.getElementById('sendTxBtn').addEventListener('click', async () => {
+        try {
+          await ensureProvider()
+          const recipient = toInputEl.value.trim()
+          const amount = amountInputEl.value.trim()
+          const txHash = await provider().request({
+            method: 'eth_sendTransaction',
+            params: [
+              {
+                from: currentAccount,
+                to: recipient,
+                value: '0x' + BigInt(Math.floor(Number(amount) * 1e18)).toString(16),
+                data: '0x',
+              },
+            ],
+          })
+          log('Transaction sent.', txHash)
+          setSummary(`Transacción enviada correctamente: ${txHash}`)
+        } catch (error) {
+          log('Transaction failed.', error.message)
+          setSummary(`Transacción fallida: ${error.message}`)
+        }
+      })
+
+      document.getElementById('signBtn').addEventListener('click', async () => {
+        try {
+          await ensureProvider()
+          const typedData = JSON.parse(typedDataInputEl.value)
+          const signature = await provider().request({
+            method: 'eth_signTypedData_v4',
+            params: [currentAccount, JSON.stringify(typedData)],
+          })
+          log('Typed data signature.', signature)
+          setSummary(`Firma EIP-712 completada para ${shortenAddress(currentAccount)}.`)
+        } catch (error) {
+          log('Typed data failed.', error.message)
+          setSummary(`Firma fallida: ${error.message}`)
+        }
+      })
+
+      document.getElementById('switchBtn').addEventListener('click', async () => {
+        try {
+          await ensureProvider()
+          await provider().request({
+            method: 'wallet_switchEthereumChain',
+            params: [{ chainId: currentChainId === '0x7a69' ? '0xaa36a7' : '0x7a69' }],
+          })
+          currentChainId = await provider().request({ method: 'eth_chainId' })
+          syncTypedDataInput()
+          log('Chain switched.', currentChainId)
+          setSummary(`Red cambiada a ${currentChainId}.`)
+          updateState()
+        } catch (error) {
+          log('Switch failed.', error.message)
+          setSummary(`Cambio de red fallido: ${error.message}`)
+        }
+      })
+
+      document.getElementById('refreshStateBtn').addEventListener('click', () => {
+        updateState()
+        log('State refreshed.')
+      })
+
+      document.getElementById('clearLogsBtn').addEventListener('click', () => {
+        logsEl.textContent = ''
+        log('Logs cleared.')
+      })
+
+      window.addEventListener('load', () => {
+        syncTypedDataInput()
+
+        if (provider()) {
+          provider().on('accountsChanged', (accounts) => {
+            currentAccount = accounts[0] || ''
+            syncTypedDataInput()
+            log('accountsChanged', accounts)
+            setSummary(`Evento accountsChanged recibido: ${shortenAddress(currentAccount)}.`)
+            updateState()
+          })
+
+          provider().on('chainChanged', (chainId) => {
+            currentChainId = chainId
+            syncTypedDataInput()
+            log('chainChanged', chainId)
+            setSummary(`Evento chainChanged recibido: ${chainId}.`)
+            updateState()
+          })
+        }
+
+        updateState()
+      })
+    </script>
+  </body>
+</html>
