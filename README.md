@@ -1,27 +1,27 @@
 # JVera Wallet
 
-Extensión Chrome/Edge Manifest V3 para Ethereum construida con React, TypeScript y `ethers` v6. El proyecto implementa un provider EIP-1193 inyectado en páginas web, selección de cuenta por dApp, confirmación separada de solicitudes y firma en `background`.
+A Chrome/Edge Manifest V3 Ethereum extension built with React, TypeScript, and `ethers` v6. The project implements an injected EIP-1193 provider, per-dApp account selection, separate approval windows, and signing logic inside the extension `background`.
 
-## Estado del proyecto
+## Project status
 
-El proyecto es funcional para desarrollo local:
+The project is functional for local development:
 
-- carga e importa mnemonic BIP-39,
-- deriva cuentas HD tipo Ethereum,
-- expone `window.codecrypto`,
-- conecta dApps vía `eth_requestAccounts`,
-- consulta balances vía RPC,
-- envía transacciones con aprobación previa,
-- firma `eth_signTypedData_v4`,
-- emite `accountsChanged` y `chainChanged`,
-- soporta múltiples redes configuradas en storage.
+- loads and imports a BIP-39 mnemonic,
+- derives Ethereum HD accounts,
+- exposes `window.codecrypto`,
+- connects dApps through `eth_requestAccounts`,
+- fetches balances through RPC,
+- sends transactions after explicit approval,
+- signs `eth_signTypedData_v4`,
+- emits `accountsChanged` and `chainChanged`,
+- supports multiple networks stored in extension storage.
 
-No está endurecido para producción real con fondos:
+It is not hardened for real production funds:
 
-- el mnemonic no está cifrado,
-- no hay contraseña ni auto-lock,
-- no hay protección anti-phishing,
-- no hay auditoría de seguridad.
+- the mnemonic is not encrypted,
+- there is no password or auto-lock,
+- there is no anti-phishing protection,
+- there has been no security audit.
 
 ## Stack
 
@@ -30,55 +30,55 @@ No está endurecido para producción real con fondos:
 - Vite 7
 - ethers 6
 - Chrome Extension APIs
-- Hardhat 3 para el nodo local de desarrollo
+- Hardhat 3 for local JSON-RPC development
 
-## Arquitectura
+## Architecture
 
-### Componentes principales
+### Main components
 
 - [src/App.tsx](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/App.tsx)
-  Popup principal. Gestiona UI, cuenta activa, red, transferencia interna, feedback y visualización de logs.
+  Main popup UI. Handles account selection, network switching, internal transfers, feedback, and log rendering.
 
 - [src/background.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/background.ts)
-  Service worker de Manifest V3. Es el núcleo de negocio: deriva cuentas, maneja storage, resuelve RPC, firma transacciones y firmas tipadas, abre ventanas de aprobación y sincroniza eventos entre tabs.
+  Manifest V3 service worker. This is the business core: derives accounts, manages storage, resolves RPC methods, signs transactions and typed data, opens approval windows, and syncs events across tabs.
 
 - [src/content-script.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/content-script.ts)
-  Relay entre la página web y la extensión. Reenvía requests al background y reinyecta eventos hacia la página.
+  Relay between the page and the extension. Forwards requests to the background and reinjects wallet events back into the page.
 
 - [src/inject.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/inject.ts)
-  Script que corre en contexto de página y define `window.codecrypto` con interfaz compatible con EIP-1193. También anuncia el provider vía EIP-6963.
+  Script that runs in page context and defines `window.codecrypto` with an EIP-1193-style interface. It also announces the provider using EIP-6963.
 
 - [src/Connect.tsx](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/Connect.tsx)
-  Ventana de conexión. Permite elegir qué cuenta compartir con una dApp.
+  Connection window. Lets the user choose which account to share with a dApp.
 
 - [src/Notification.tsx](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/Notification.tsx)
-  Ventana de aprobación. Muestra los detalles de una transacción o firma y solo aprueba/rechaza. La firma real ocurre en el background.
+  Approval window. Displays transaction or signing details and only approves or rejects. The actual signing happens in the background.
 
 - [test.html](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/test.html)
-  dApp de prueba para validar provider, conexión, balance, cambio de red, envío de transacción y firma EIP-712.
+  Test dApp used to validate provider injection, connection, balances, network changes, transaction sending, and EIP-712 signing.
 
-### Principio clave
+### Key principle
 
-La UI no firma. Toda operación sensible vive en el background:
+The UI does not sign. All sensitive operations live in the background:
 
-1. la dApp llama `window.codecrypto.request(...)`,
-2. `inject.ts` envía el mensaje al `content-script`,
-3. `content-script.ts` reenvía al `background`,
-4. `background.ts` valida, persiste y, si aplica, abre `connect.html` o `notification.html`,
-5. el usuario aprueba o rechaza,
-6. el background firma y devuelve el resultado.
+1. the dApp calls `window.codecrypto.request(...)`,
+2. `inject.ts` sends the message to the `content-script`,
+3. `content-script.ts` forwards it to the `background`,
+4. `background.ts` validates, persists, and, when required, opens `connect.html` or `notification.html`,
+5. the user approves or rejects,
+6. the background signs and returns the result.
 
-### Provider público
+### Public provider
 
-El nombre visible del producto es `JVera Wallet`, pero la API pública actual sigue siendo:
+The visible product name is `JVera Wallet`, but the current public API remains:
 
 ```js
 window.codecrypto
 ```
 
-Y las claves internas de `chrome.storage.local` mantienen el prefijo `codecrypto_*` para no romper compatibilidad con la implementación ya probada.
+Internal `chrome.storage.local` keys also keep the `codecrypto_*` prefix to preserve compatibility with the tested implementation.
 
-## Estructura del repositorio
+## Repository structure
 
 ```text
 .
@@ -115,30 +115,30 @@ Y las claves internas de `chrome.storage.local` mantienen el prefijo `codecrypto
 
 ## Build system
 
-El proyecto usa Vite para las vistas HTML/React y `esbuild` para los scripts de extensión que deben salir como archivos directos en `dist/`.
+The project uses Vite for HTML/React views and `esbuild` for extension scripts that must be emitted as direct files inside `dist/`.
 
-[vite.config.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/vite.config.ts) hace dos cosas:
+[vite.config.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/vite.config.ts) does two main things:
 
-- compila `index.html`, `connect.html`, `notification.html` y `test.html`,
-- bundlea `src/background.ts`, `src/content-script.ts` y `src/inject.ts` como:
+- compiles `index.html`, `connect.html`, `notification.html`, and `test.html`,
+- bundles `src/background.ts`, `src/content-script.ts`, and `src/inject.ts` as:
   - `dist/background.js`
   - `dist/content-script.js`
   - `dist/inject.js`
 
-Además genera `dist/manifest.json` a partir de [src/manifest.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/manifest.ts).
+It also generates `dist/manifest.json` from [src/manifest.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/manifest.ts).
 
-## Requisitos
+## Requirements
 
-- Node.js 22.10+ LTS recomendado
+- Node.js 22.10+ LTS recommended
 - npm 10+
-- Chrome o Edge con modo desarrollador
+- Chrome or Edge with developer mode enabled
 
-Notas del entorno actual:
+Current environment notes:
 
-- Hardhat 3 muestra advertencia con Node 25.
-- El proyecto puede compilar con Node 25, pero para levantar el nodo local la recomendación estable sigue siendo Node LTS.
+- Hardhat 3 shows a warning with Node 25.
+- The extension can still build with Node 25, but Node LTS is the recommended setup for running the local Hardhat node reliably.
 
-## Instalación
+## Installation
 
 ```bash
 npm install
@@ -153,116 +153,116 @@ npm run preview
 npm run node:hardhat
 ```
 
-### Qué hace cada script
+### What each script does
 
 - `npm run build`
-  Compila TypeScript y genera `dist/` listo para cargar como extensión.
+  Compiles TypeScript and generates `dist/` ready to load as an unpacked extension.
 
 - `npm run dev`
-  Arranca Vite para desarrollo de vistas. No sustituye el flujo de recarga manual de extensión.
+  Starts Vite for view development. This does not replace manual extension reloads.
 
 - `npm run preview`
-  Sirve la salida de Vite localmente.
+  Serves the Vite output locally.
 
 - `npm run node:hardhat`
-  Levanta un nodo JSON-RPC local en `http://127.0.0.1:8545`.
+  Starts a local JSON-RPC node at `http://127.0.0.1:8545`.
 
-## Ejecución local
+## Local setup
 
-### 1. Instalar dependencias
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 2. Compilar la extensión
+### 2. Build the extension
 
 ```bash
 npm run build
 ```
 
-### 3. Cargar la extensión en Chrome
+### 3. Load the extension in Chrome
 
-1. Abre `chrome://extensions`
-2. Activa `Developer mode`
-3. Haz clic en `Load unpacked`
-4. Selecciona la carpeta `dist/`
+1. Open `chrome://extensions`
+2. Enable `Developer mode`
+3. Click `Load unpacked`
+4. Select the `dist/` folder
 
-### 4. Permitir `file://`
+### 4. Allow `file://`
 
-Si vas a abrir [test.html](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/test.html) como archivo local:
+If you are going to open [test.html](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/test.html) as a local file:
 
-1. En `chrome://extensions`, entra a `JVera Wallet`
-2. Abre `Detalles`
-3. Activa `Permitir acceso a URL de archivos`
+1. In `chrome://extensions`, open `JVera Wallet`
+2. Open `Details`
+3. Enable `Allow access to file URLs`
 
-### 5. Levantar Hardhat
+### 5. Start Hardhat
 
 ```bash
 npm run node:hardhat
 ```
 
-### 6. Configurar la wallet
+### 6. Configure the wallet
 
-Abre el popup y usa una frase válida, o para desarrollo:
+Open the popup and use a valid mnemonic, or use this one for development:
 
 ```text
 test test test test test test test test test test test junk
 ```
 
-Esa frase coincide con las cuentas prefundadas de Hardhat.
+This phrase matches the default prefunded Hardhat accounts.
 
-### 7. Abrir la dApp de prueba
+### 7. Open the test dApp
 
-Puedes abrir [test.html](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/test.html) directamente, o con:
+You can open [test.html](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/test.html) directly, or with:
 
 ```text
 file:///Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/test.html
 ```
 
-## Flujos principales
+## Main flows
 
-### Carga de wallet
+### Wallet loading
 
-1. El usuario ingresa un mnemonic o usa el de Hardhat
-2. El popup envía `wallet_load` al background
-3. El background valida el mnemonic
-4. Deriva cuentas `m/44'/60'/0'/0/index`
-5. Guarda mnemonic, cuentas, cuenta actual y red en `chrome.storage.local`
+1. The user enters a mnemonic or uses the Hardhat mnemonic
+2. The popup sends `wallet_load` to the background
+3. The background validates the mnemonic
+4. It derives accounts using `m/44'/60'/0'/0/index`
+5. It stores mnemonic, accounts, current account, and network in `chrome.storage.local`
 
-### Conexión de una dApp
+### dApp connection
 
-1. La dApp llama `eth_requestAccounts`
-2. El background crea una solicitud pendiente
-3. Abre `connect.html`
-4. El usuario elige cuenta
-5. El background persiste esa conexión por origen
-6. Devuelve la cuenta seleccionada
+1. The dApp calls `eth_requestAccounts`
+2. The background creates a pending connection request
+3. It opens `connect.html`
+4. The user chooses an account
+5. The background persists that connection by origin
+6. It returns the selected account
 
-### Envío de transacción
+### Transaction sending
 
-1. La dApp llama `eth_sendTransaction`
-2. El background persiste una aprobación pendiente
-3. Abre `notification.html`
-4. El usuario aprueba
-5. El background deriva la wallet correspondiente
-6. Obtiene `feeData`
-7. Firma y envía la transacción por RPC
-8. Devuelve `txHash`
+1. The dApp calls `eth_sendTransaction`
+2. The background persists a pending approval
+3. It opens `notification.html`
+4. The user approves
+5. The background derives the correct wallet
+6. It fetches `feeData`
+7. It signs and sends the transaction through RPC
+8. It returns the `txHash`
 
-### Firma EIP-712
+### EIP-712 signing
 
-1. La dApp llama `eth_signTypedData_v4`
-2. El background abre `notification.html`
-3. El usuario aprueba
-4. El background parsea el payload tipado
-5. Elimina `EIP712Domain` de `types`
-6. Ejecuta `wallet.signTypedData(...)`
-7. Devuelve la firma
+1. The dApp calls `eth_signTypedData_v4`
+2. The background opens `notification.html`
+3. The user approves
+4. The background parses the typed payload
+5. It removes `EIP712Domain` from `types`
+6. It runs `wallet.signTypedData(...)`
+7. It returns the signature
 
-## Métodos soportados
+## Supported methods
 
-Actualmente el background resuelve estos métodos:
+The background currently resolves these methods:
 
 - `wallet_generateMnemonic`
 - `wallet_load`
@@ -279,11 +279,11 @@ Actualmente el background resuelve estos métodos:
 - `wallet_switchEthereumChain`
 - `wallet_addEthereumChain`
 
-## Persistencia
+## Persistence
 
-Se usa `chrome.storage.local`.
+The project uses `chrome.storage.local`.
 
-Claves relevantes:
+Relevant keys:
 
 - `codecrypto_mnemonic`
 - `codecrypto_accounts`
@@ -295,9 +295,9 @@ Claves relevantes:
 - `codecrypto_connections`
 - `codecrypto_networks`
 
-## Redes
+## Networks
 
-Redes iniciales definidas en [src/lib/constants.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/lib/constants.ts):
+Initial networks are defined in [src/lib/constants.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/lib/constants.ts):
 
 - Hardhat Local
   - `chainId`: `0x7a69`
@@ -307,17 +307,17 @@ Redes iniciales definidas en [src/lib/constants.ts](/Users/josevera/Proyectos%20
   - `chainId`: `0xaa36a7`
   - `rpcUrl`: `https://ethereum-sepolia-rpc.publicnode.com`
 
-## Testing recomendado
+## Recommended testing
 
 ### Smoke test
 
 1. `npm install`
 2. `npm run build`
 3. `npm run node:hardhat`
-4. Cargar `dist/` en Chrome
-5. Configurar la wallet con el mnemonic de Hardhat
-6. Abrir `test.html`
-7. Ejecutar:
+4. Load `dist/` in Chrome
+5. Configure the wallet with the Hardhat mnemonic
+6. Open `test.html`
+7. Run:
    - `Detect Provider`
    - `Connect Wallet`
    - `Get Balance`
@@ -325,33 +325,33 @@ Redes iniciales definidas en [src/lib/constants.ts](/Users/josevera/Proyectos%20
    - `Sign Typed Data`
    - `Switch Chain`
 
-### Resultado esperado
+### Expected results
 
-- `window.codecrypto` detectable en la página
-- conexión exitosa con una cuenta seleccionada
-- lectura de balance sin errores
-- apertura de `notification.html` para una TX
-- apertura de `notification.html` para firma EIP-712
-- eventos `accountsChanged` y `chainChanged` visibles en la dApp
+- `window.codecrypto` is available on the page
+- the dApp connects successfully with the selected account
+- balance reads complete without errors
+- `notification.html` opens for transaction approval
+- `notification.html` opens for EIP-712 signing
+- `accountsChanged` and `chainChanged` are visible in the dApp
 
 ## Debugging
 
 ### Service worker
 
-1. Abre `chrome://extensions`
-2. Ubica `JVera Wallet`
-3. Haz clic en `service worker`
-4. Inspecciona la consola
+1. Open `chrome://extensions`
+2. Find `JVera Wallet`
+3. Click `service worker`
+4. Inspect the console
 
 ### Popup
 
-1. Abre el popup
-2. Click derecho
-3. `Inspect`
+1. Open the popup
+2. Right-click
+3. Click `Inspect`
 
 ### Storage
 
-En la consola del service worker:
+In the service worker console:
 
 ```js
 chrome.storage.local.get(null, console.log)
@@ -359,138 +359,138 @@ chrome.storage.local.get(null, console.log)
 
 ### Hardhat
 
-Confirma que el nodo siga vivo:
+Confirm the node is still running:
 
 ```bash
 npm run node:hardhat
 ```
 
-Si `eth_getBalance` falla con `Failed to fetch`, casi siempre significa que el nodo local no está corriendo o la red activa apunta a un RPC no disponible.
+If `eth_getBalance` fails with `Failed to fetch`, that almost always means the local node is not running or the active network points to an unavailable RPC endpoint.
 
-## Limitaciones actuales
+## Current limitations
 
-- no hay cifrado del mnemonic,
-- no hay sesión bloqueada por contraseña,
-- no hay soporte ERC-20,
-- no hay historial on-chain persistente,
-- no hay `personal_sign`,
-- no hay manejo avanzado de múltiples wallets,
-- no hay suite automatizada de tests todavía.
+- no mnemonic encryption,
+- no password-based session lock,
+- no ERC-20 support,
+- no persistent on-chain transaction history,
+- no `personal_sign`,
+- no advanced multi-wallet support,
+- no automated test suite yet.
 
-## Próximos pasos recomendados
+## Recommended next steps
 
-- cifrar mnemonic con contraseña,
-- añadir lock/unlock,
-- implementar `personal_sign`,
-- añadir tests de integración con Playwright,
-- separar capa de dominio del background en módulos más pequeños,
-- añadir soporte ERC-20 y activity feed,
-- endurecer validaciones de entrada y manejo de errores de RPC.
+- encrypt the mnemonic with a password,
+- add lock/unlock flows,
+- implement `personal_sign`,
+- add Playwright integration tests,
+- split background business logic into smaller modules,
+- add ERC-20 support and activity feed,
+- tighten input validation and RPC error handling.
 
 ## Deploy checklist
 
-Antes de distribuir una build manualmente o preparar una release interna:
+Before distributing a manual build or preparing an internal release:
 
-### Build y consistencia
+### Build and consistency
 
-- ejecutar `npm install` con lockfile limpio,
-- ejecutar `npm run build`,
-- confirmar que `dist/manifest.json` refleja el nombre y permisos esperados,
-- revisar que `dist/background.js`, `dist/content-script.js` y `dist/inject.js` existan,
-- validar que no haya referencias rotas a assets o iconos.
+- run `npm install` with a clean lockfile state,
+- run `npm run build`,
+- confirm that `dist/manifest.json` contains the expected name and permissions,
+- verify that `dist/background.js`, `dist/content-script.js`, and `dist/inject.js` exist,
+- validate that there are no broken references to assets or icons.
 
-### Verificación funcional mínima
+### Minimum functional verification
 
-- cargar `dist/` en Chrome desde cero,
-- configurar la wallet con el mnemonic de desarrollo,
-- comprobar que el popup carga cuentas y balance,
-- abrir `test.html` y verificar `window.codecrypto`,
-- probar `eth_requestAccounts`,
-- probar `eth_getBalance`,
-- probar `eth_sendTransaction`,
-- probar `eth_signTypedData_v4`,
-- probar `wallet_switchEthereumChain`,
-- confirmar recepción de `accountsChanged` y `chainChanged`.
+- load `dist/` in Chrome from a clean state,
+- configure the wallet with the development mnemonic,
+- confirm that the popup loads accounts and balances,
+- open `test.html` and verify `window.codecrypto`,
+- test `eth_requestAccounts`,
+- test `eth_getBalance`,
+- test `eth_sendTransaction`,
+- test `eth_signTypedData_v4`,
+- test `wallet_switchEthereumChain`,
+- confirm receipt of `accountsChanged` and `chainChanged`.
 
-### Verificación de entorno
+### Environment verification
 
-- confirmar que el RPC configurado para la red por defecto está disponible,
-- verificar que `file://` está habilitado si se usa `test.html` local,
-- comprobar que el nodo Hardhat o el RPC remoto responde antes de la demo,
-- validar que la versión de Node usada en CI/local sea LTS si se usa Hardhat 3.
+- confirm that the default network RPC is available,
+- verify that `file://` access is enabled if `test.html` is used locally,
+- confirm that Hardhat or the target RPC endpoint is responding before demos,
+- validate that CI/local Node versions are LTS if Hardhat 3 is part of the flow.
 
-### Revisión de permisos y superficie
+### Permissions and surface review
 
-- revisar `permissions` y `host_permissions` en [src/manifest.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/manifest.ts),
-- confirmar que `<all_urls>` es realmente necesario para el entorno de destino,
-- revisar que `web_accessible_resources` solo exponga lo indispensable,
-- verificar que no haya secretos, mnemonics reales o endpoints privados en el repo.
+- review `permissions` and `host_permissions` in [src/manifest.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/manifest.ts),
+- confirm that `<all_urls>` is truly required for the target environment,
+- verify that `web_accessible_resources` exposes only what is necessary,
+- ensure that no secrets, real mnemonics, or private RPC endpoints are committed.
 
 ### Release hygiene
 
-- limpiar `dist/` anterior antes de la release final si el pipeline no lo hace,
-- documentar versión y cambios visibles,
-- etiquetar commit o release branch,
-- probar una instalación limpia en un perfil nuevo del navegador,
-- verificar que la extensión se puede eliminar y reinstalar sin residuos inesperados.
+- clean previous `dist/` output before final release if the pipeline does not do it,
+- document the version and visible changes,
+- tag the commit or release branch,
+- test installation on a fresh browser profile,
+- verify that the extension can be removed and reinstalled without unexpected residue.
 
 ## Security roadmap
 
-### Prioridad alta
+### High priority
 
-- cifrar `codecrypto_mnemonic` antes de persistirlo,
-- añadir contraseña de desbloqueo,
-- implementar auto-lock por inactividad,
-- evitar exponer en UI datos sensibles más allá de lo necesario,
-- endurecer validación de payloads entrantes para firma y transacciones,
-- validar mejor `from`, `to`, `value`, `chainId` y origen de la solicitud,
-- registrar rechazos, expiraciones y errores críticos con trazabilidad útil.
+- encrypt `codecrypto_mnemonic` before persisting it,
+- add a password-based unlock flow,
+- implement inactivity auto-lock,
+- reduce unnecessary exposure of sensitive values in the UI,
+- harden validation of incoming transaction and signing payloads,
+- validate `from`, `to`, `value`, `chainId`, and request origin more strictly,
+- log rejections, expirations, and critical failures with useful traceability.
 
-### Prioridad media
+### Medium priority
 
-- separar secretos y lógica de firma en módulos auditables,
-- introducir timeouts y cancelación más finos por solicitud,
-- incorporar allowlist o reglas por origen para conexiones persistentes,
-- mejorar la UX de confirmación con más contexto del sitio solicitante,
-- añadir tests automatizados para flujos de aprobación, cambio de cuenta y cambio de red,
-- verificar compatibilidad más estricta con EIP-1193 y errores tipados.
+- separate secrets and signing logic into more auditable modules,
+- introduce finer request timeout and cancellation behavior,
+- add origin-based rules or allowlists for persistent connections,
+- improve approval UX with more site and request context,
+- add automated tests for approvals, account switching, and network switching,
+- tighten EIP-1193 compatibility and typed error handling.
 
-### Prioridad baja
+### Low priority
 
-- soporte de múltiples wallets por perfil,
-- historial on-chain local,
-- export/import seguro,
-- soporte ERC-20 y ENS,
-- internacionalización,
-- empaquetado y pipeline de release reproducible.
+- support multiple wallets per profile,
+- add local on-chain activity history,
+- support secure export/import,
+- add ERC-20 and ENS support,
+- add internationalization,
+- create a reproducible packaging and release pipeline.
 
-## Endurecimiento recomendado para producción real
+## Recommended hardening for real production use
 
-Si el objetivo deja de ser académico y pasa a ser una wallet real, el mínimo razonable sería:
+If this project moves beyond academic or demo use and becomes a real wallet, the minimum reasonable baseline would be:
 
-1. cifrado del mnemonic con una clave derivada desde contraseña,
-2. sesión bloqueada por defecto al cerrar popup o tras inactividad,
-3. confirmaciones más ricas con dominio, método, simulación y red,
-4. separación fuerte entre estado UI y secretos,
-5. pruebas automatizadas de regresión sobre approvals y signing,
-6. revisión de seguridad manual,
-7. auditoría externa antes de manejar fondos reales.
+1. mnemonic encryption with a password-derived key,
+2. locked sessions by default after inactivity or popup close,
+3. richer approval screens with domain, method, network, and simulation context,
+4. stronger separation between UI state and secrets,
+5. automated regression tests for approval and signing flows,
+6. manual security review,
+7. external security audit before handling real funds.
 
-## Archivos clave para mantenimiento
+## Key maintenance files
 
-- Manifest y permisos:
+- Manifest and permissions:
   [src/manifest.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/manifest.ts)
 
-- Lógica principal:
+- Core business logic:
   [src/background.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/background.ts)
 
 - Popup:
   [src/App.tsx](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/App.tsx)
 
-- Provider inyectado:
+- Injected provider:
   [src/inject.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/inject.ts)
 
-- Bridge de mensajes:
+- Message bridge:
   [src/content-script.ts](/Users/josevera/Proyectos%20Dev/CodeCrypto%20GitLab/ETH/eth-wallet-chrome-extension/src/content-script.ts)
 
 - Demo dApp:

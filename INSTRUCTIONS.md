@@ -1,56 +1,56 @@
-# JVera Wallet: Guía Rápida
+# JVera Wallet: Quick Start
 
-## Requisitos
+## Requirements
 
 - Node.js 20+
-- Chrome o Edge
-- Un nodo JSON-RPC de Ethereum local o remoto
-- Recomendado para desarrollo: Hardhat en `http://localhost:8545`
+- Chrome or Edge
+- A local or remote Ethereum JSON-RPC node
+- Recommended for development: Hardhat at `http://localhost:8545`
 
-## Instalación
+## Installation
 
 ```bash
 npm install
 npm run build
 ```
 
-## Cargar la extensión
+## Load the extension
 
-1. Abre `chrome://extensions/`
-2. Activa `Developer mode`
-3. Haz clic en `Load unpacked`
-4. Selecciona la carpeta `dist/`
+1. Open `chrome://extensions/`
+2. Enable `Developer mode`
+3. Click `Load unpacked`
+4. Select the `dist/` folder
 
-## Configurar la wallet
+## Configure the wallet
 
-1. Abre el popup de la extensión
-2. Usa `Usar mnemonic de Hardhat` o pega una frase BIP-39 válida
-3. Haz clic en `Cargar wallet`
-4. Verifica que aparezcan 5 cuentas derivadas
+1. Open the extension popup
+2. Use `Use Hardhat mnemonic` or paste a valid BIP-39 phrase
+3. Click `Load wallet`
+4. Verify that 5 derived accounts appear
 
-## Probar con una dApp
+## Test with a dApp
 
-1. Abre `test.html` en el navegador
-2. Haz clic en `Detect Provider`
-3. Haz clic en `Connect Wallet`
-4. Selecciona una cuenta en la ventana de conexión
-5. Prueba:
+1. Open `test.html` in the browser
+2. Click `Detect Provider`
+3. Click `Connect Wallet`
+4. Select an account in the connection window
+5. Test:
    - `Get Balance`
    - `Send Transaction`
    - `Sign Typed Data`
    - `Switch Chain`
 
-## Flujo esperado
+## Expected flow
 
-- `eth_requestAccounts` abre `connect.html`
-- `eth_sendTransaction` abre `notification.html`
-- `eth_signTypedData_v4` abre `notification.html`
-- La firma real ocurre en `background.ts`
-- Los cambios de cuenta y red se propagan a las pestañas abiertas
+- `eth_requestAccounts` opens `connect.html`
+- `eth_sendTransaction` opens `notification.html`
+- `eth_signTypedData_v4` opens `notification.html`
+- The actual signing happens in `background.ts`
+- Account and network changes propagate to open tabs
 
-## Debugging útil
+## Useful debugging
 
-- Popup: clic derecho en la extensión -> `Inspect`
+- Popup: right-click the extension -> `Inspect`
 - Service worker: `chrome://extensions/` -> `service worker` -> `Inspect`
 - Storage:
 
@@ -58,6 +58,6 @@ npm run build
 chrome.storage.local.get(null, console.log)
 ```
 
-## Nota
+## Note
 
-Este proyecto está diseñado para desarrollo y aprendizaje. No cifra el mnemonic y no debe usarse con fondos reales.
+This project is intended for development and learning. The mnemonic is not encrypted and it must not be used with real funds.
